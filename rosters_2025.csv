@@ -1,0 +1,61 @@
+fantasy_team,slot,player_id,player_name,nfl_team
+Scott,QB,00-0039732,B.Nix,DEN
+Scott,RB1,00-0034844,S.Barkley,PHI
+Scott,RB2,00-0040734,T.Henderson,NE
+Scott,WR1,00-0038543,J.Smith-Njigba,SEA
+Scott,WR2,00-0039919,R.Odunze,CHI
+Scott,WR3,00-0036259,J.Jennings,SF
+Scott,TE,00-0034351,D.Goedert,PHI
+Scott,FLEX1,00-0036290,C.Kmet,CHI
+Scott,FLEX2,00-0039868,T.Franklin,DEN
+Scott,K,00-0031492,J.Myers,SEA
+Scott,DST1,DST_PIT,Steelers D/ST,PIT
+Scott,DST2,DST_SF,49ers D/ST,SF
+Gary,QB,00-0039918,C.Williams,CHI
+Gary,RB1,00-0038134,K.Walker,SEA
+Gary,RB2,00-0040666,O.Hampton,LAC
+Gary,WR1,00-0034960,J.Meyers,JAX
+Gary,WR2,00-0036554,N.Collins,HOU
+Gary,WR3,00-0039915,L.McConkey,LAC
+Gary,TE,00-0033288,G.Kittle,SF
+Gary,FLEX1,00-0040126,C.Loveland,CHI
+Gary,FLEX2,00-0036555,C.Hubbard,CAR
+Gary,K,00-0039409,C.Little,JAX
+Gary,DST1,DST_PHI,Eagles D/ST,PHI
+Gary,DST2,DST_JAX,Jaguars D/ST,JAX
+Tim,QB,00-0034869,S.Darnold,SEA
+Tim,RB1,00-0037248,J.Cook,BUF
+Tim,RB2,00-0037840,K.Williams,LA
+Tim,WR1,00-0031381,D.Adams,LA
+Tim,WR2,00-0035676,A.Brown,PHI
+Tim,WR3,00-0040735,L.Burden,CHI
+Tim,TE,00-0039793,A.Barner,SEA
+Tim,FLEX1,00-0040730,R.Harvey,DEN
+Tim,FLEX2,00-0036875,R.Stevenson,NE
+Tim,K,00-0032569,W.Lutz,DEN
+Tim,DST1,DST_SEA,Seahawks D/ST,SEA
+Tim,DST2,DST_DEN,Broncos D/ST,DEN
+Mitch,QB,00-0039851,D.Maye,NE
+Mitch,RB1,00-0033280,C.McCaffrey,SF
+Mitch,RB2,00-0035700,J.Jacobs,GB
+Mitch,WR1,00-0038124,C.Watson,GB
+Mitch,WR2,00-0037261,K.Shakir,BUF
+Mitch,WR3,00-0031588,S.Diggs,NE
+Mitch,TE,00-0033090,H.Henry,NE
+Mitch,FLEX1,00-0040583,W.Marks,HOU
+Mitch,FLEX2,00-0037816,R.Doubs,GB
+Mitch,K,00-0032726,K.Fairbairn,HOU
+Mitch,DST1,DST_HOU,Texans D/ST,HOU
+Mitch,DST2,DST_LA,Rams D/ST,LA
+Jimmy,QB,00-0034857,J.Allen,BUF
+Jimmy,RB1,00-0036275,D.Swift,CHI
+Jimmy,RB2,00-0036973,T.Etienne,JAX
+Jimmy,WR1,00-0039075,P.Nacua,LA
+Jimmy,WR2,00-0034348,C.Sutton,DEN
+Jimmy,WR3,00-0036912,D.Smith,PHI
+Jimmy,TE,00-0038933,D.Kincaid,BUF
+Jimmy,FLEX1,00-0039165,Z.Charbonnet,SEA
+Jimmy,FLEX2,00-0038608,K.Boutte,NE
+Jimmy,K,00-0037224,C.Dicker,LAC
+Jimmy,DST1,DST_CHI,Bears D/ST,CHI
+Jimmy,DST2,DST_NE,Patriots D/ST,NE
