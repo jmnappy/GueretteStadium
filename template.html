@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playoff Fantasy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f3f5f1; --surface: #ffffff; --line: #dfe4dc; --soft: #eef1ec;
+  --text: #14201b; --text-2: #5b6861; --text-3: #8b958f;
+  --turf: #14503a; --turf-2: #0e3d2c; --chalk: #f4f7f2;
+  --r1: #257de0; --r2: #f47230; --r3: #00b894; --r4: #f2a600;
+  --warn-bg: #fff6de; --warn-line: #f0d48a; --focus: #1757ac;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0f1512; --surface: #191919; --line: #2c342f; --soft: #212724;
+    --text: #efefef; --text-2: #9ca59f; --text-3: #76807a;
+    --r1: #338ced; --r2: #e76624; --r3: #00a888; --r4: #d28e05;
+    --warn-bg: #2a2413; --warn-line: #5a4a1c; --focus: #84b9f3;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0f1512; --surface: #191919; --line: #2c342f; --soft: #212724;
+  --text: #efefef; --text-2: #9ca59f; --text-3: #76807a;
+  --r1: #338ced; --r2: #e76624; --r3: #00a888; --r4: #d28e05;
+  --warn-bg: #2a2413; --warn-line: #5a4a1c; --focus: #84b9f3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* End zone header */
+.endzone { position: relative; background: var(--turf); color: var(--chalk); overflow: hidden;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 60px, transparent 60px 120px);
+  background-size: cover; background-position: center; }
+.endzone.photo::before { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(8,24,17,.35), rgba(8,24,17,.82)); }
+.endzone .in { position: relative; max-width: 1040px; margin: 0 auto; padding: 44px 20px 0; }
+.endzone h1 { font-family: var(--display); font-weight: 700; text-transform: uppercase; margin: 0;
+  font-size: clamp(44px, 10.5vw, 112px); line-height: .9; letter-spacing: .01em; }
+.endzone .meta { margin: 12px 0 0; font-size: 15px; color: rgba(244,247,242,.82); }
+.goal { position: relative; margin-top: 30px; border-top: 4px solid var(--chalk); }
+.rounds { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); max-width: 1040px; margin: 0 auto; }
+.rounds details { border-left: 2px solid rgba(244,247,242,.5); padding: 10px 14px 14px; font-size: 13px; }
+.rounds details:last-child { border-right: 2px solid rgba(244,247,242,.5); }
+.rounds summary { cursor: pointer; list-style: none; }
+.rounds summary::-webkit-details-marker { display: none; }
+.rounds summary b { display: block; font-family: var(--display); font-size: 20px; font-weight: 600;
+  letter-spacing: .02em; }
+.rounds summary span { color: rgba(244,247,242,.75); }
+.rounds .gm { color: rgba(244,247,242,.85); font-variant-numeric: tabular-nums; margin-top: 4px; }
+
+main { max-width: 1040px; margin: 0 auto; padding: 6px 20px 60px; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: .01em; margin: 0; }
+.sub { color: var(--text-2); font-size: 13px; margin: 2px 0 0; }
+section { margin-top: 30px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px;
+  padding: 12px 16px; margin-top: 20px; font-size: 14px; }
+.warn ul { margin: 6px 0 0; padding-left: 20px; }
+
+.av { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--turf); color: var(--chalk);
+  display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 19px;
+  background-size: cover; background-position: center; }
+.av.sm { width: 28px; height: 28px; font-size: 13px; }
+
+/* Leaderboard */
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); margin-top: 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.row { display: grid; grid-template-columns: 30px 44px minmax(120px, 170px) 1fr 92px; gap: 14px;
+  align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.rank { font-family: var(--display); font-weight: 700; font-size: 26px; color: var(--text-3); text-align: center; }
+.row.lead .rank { color: var(--text); }
+.who b { display: block; font-size: 16px; }
+.who small { color: var(--text-2); font-size: 12.5px; }
+.bar { display: flex; gap: 2px; height: 20px; }
+.seg { height: 100%; min-width: 2px; }
+.seg:last-child { border-radius: 0 4px 4px 0; }
+.seg:hover { filter: brightness(1.08); }
+.tot { text-align: right; font-variant-numeric: tabular-nums; }
+.tot b { display: block; font-size: 19px; }
+.tot small { color: var(--text-2); font-size: 12.5px; }
+
+/* Tables */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 9px 12px; border-top: 1px solid var(--line); text-align: left; }
+thead th { border-top: 0; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td small { display: block; color: var(--text-2); font-size: 12.5px; }
+tr.out td { color: var(--text-3); }
+tr.out td small { color: var(--text-3); }
+tr.pl { cursor: pointer; }
+tr.pl:hover td { background: var(--soft); }
+tr.more td { border-top: 0; padding-top: 0; color: var(--text-2); font-size: 13px; }
+tr.more div { padding: 2px 0; }
+tfoot td { font-weight: 650; }
+.tag { font-size: 11.5px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 6px;
+  color: var(--text-2); white-space: nowrap; }
+
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.tabs button { font: inherit; font-size: 14px; display: flex; align-items: center; gap: 8px;
+  padding: 4px 14px 4px 4px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--text); cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+.item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 18px; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.item .pts { flex: none; min-width: 46px; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.item b { font-weight: 600; }
+.item small { display: block; color: var(--text-2); font-size: 12.5px; margin-top: 2px; }
+.item .grow { flex: 1; min-width: 0; }
+.empty { color: var(--text-2); font-size: 14px; padding: 14px 18px; margin: 0; }
+
+details.rules { padding: 14px 18px; }
+details.rules summary { cursor: pointer; font-weight: 600; }
+.rules .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 24px;
+  margin-top: 10px; font-size: 14px; }
+.rules .grid div { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding: 5px 0; }
+.rules .grid span { color: var(--text-2); }
+#tip { position: fixed; pointer-events: none; background: var(--text); color: var(--surface);
+  padding: 6px 10px; border-radius: 6px; font-size: 13px; display: none; z-index: 10; }
+footer { color: var(--text-3); font-size: 12.5px; margin-top: 26px; }
+
+@media (max-width: 640px) {
+  .endzone .in { padding-top: 30px; }
+  .rounds { grid-template-columns: repeat(2, 1fr); }
+  .rounds details:nth-child(2) { border-right: 2px solid rgba(244,247,242,.5); }
+  .rounds details:nth-child(n+3) { border-top: 2px solid rgba(244,247,242,.5); }
+  .row { grid-template-columns: 22px 44px 1fr auto; gap: 10px 12px; padding: 12px 14px; }
+  .row .bar { grid-column: 1 / -1; grid-row: 2; height: 14px; }
+  .row .tot { grid-column: 4; grid-row: 1; }
+  table { font-size: 13px; }
+  .two { grid-template-columns: 1fr; }
+  th, td { padding: 8px 6px; }
+  th:first-child, td:first-child { padding-left: 12px; }
+  th:last-child, td:last-child { padding-right: 12px; }
+  .item { padding: 12px 14px; }
+}
+</style>
+</head>
+<body>
+<header class="endzone" id="endzone">
+  <div class="in">
+    <h1 id="title"></h1>
+    <p class="meta" id="meta"></p>
+  </div>
+  <div class="goal"><div class="rounds" id="rounds"></div></div>
+</header>
+
+<main>
+  <div id="warnings"></div>
+
+  <section>
+    <h2>Standings</h2>
+    <div class="legend" id="legend"></div>
+    <div class="panel" id="board"></div>
+  </section>
+
+  <section>
+    <h2>Rosters</h2>
+    <p class="sub">Select a player to see the stat line behind each score.</p>
+    <div class="tabs" id="tabs"></div>
+    <div class="panel scroll"><table id="roster"></table></div>
+  </section>
+
+  <div class="two">
+    <section>
+      <h2>Top scorers</h2>
+      <div class="panel" id="top"></div>
+    </section>
+    <section>
+      <h2>Defense and special teams</h2>
+      <div class="panel" id="events"></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Manual adjustments</h2>
+    <p class="sub">Commissioner corrections, already included in the totals.</p>
+    <div class="panel" id="adjustments"></div>
+  </section>
+
+  <section>
+    <div class="panel"><details class="rules"><summary>Scoring rules</summary><div class="grid" id="rules"></div></details></div>
+  </section>
+  <footer id="foot"></footer>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>const DATA = /*__DATA__*/null;</script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const el = (tag, props, kids) => {
+    const e = Object.assign(document.createElement(tag), props || {});
+    (kids || []).forEach(k => e.append(k));
+    return e;
+  };
+  const fmt = v => (v == null ? "" : v.toFixed(2));
+  const D = DATA, R = D.rounds, T = D.teams, colors = ["--r1", "--r2", "--r3", "--r4"];
+  const short = { WC: "WC", DIV: "Div", CON: "Conf", SB: "SB" };
+  const label = c => (R.find(r => r.code === c) || {}).label || c;
+  const avatar = (name, small) => {
+    const a = el("span", { className: "av" + (small ? " sm" : "") });
+    const src = (D.avatars || {})[name];
+    if (src) { a.style.backgroundImage = "url('" + encodeURI(src) + "')"; a.setAttribute("role", "img"); a.setAttribute("aria-label", name); }
+    else { a.textContent = name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase(); a.setAttribute("aria-hidden", "true"); }
+    return a;
+  };
+
+  // Header
+  document.title = D.league + " " + D.season + " playoffs";
+  $("title").textContent = D.league;
+  if (D.header_image) {
+    $("endzone").classList.add("photo");
+    $("endzone").style.backgroundImage = "url('" + encodeURI(D.header_image) + "')";
+  }
+  const live = R.filter(r => r.status !== "upcoming"), now = live[live.length - 1];
+  const when = new Date(D.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  $("meta").textContent = D.season + " playoff fantasy. " +
+    (now ? now.label + " " + now.status + ". " : "Waiting for the Wild Card round. ") + "Updated " + when + ".";
+  R.forEach(r => {
+    const d = el("details", {}, [el("summary", {}, [el("b", { textContent: r.label }),
+      el("span", { textContent: r.status === "final" ? "Final" : r.status === "upcoming" ? "Upcoming" : "In progress" })])]);
+    if (!r.games.length) d.append(el("div", { className: "gm", textContent: "Matchups not set" }));
+    r.games.forEach(g => d.append(el("div", { className: "gm", textContent:
+      g.away_score == null ? g.away + " at " + g.home : g.away + " " + g.away_score + ", " + g.home + " " + g.home_score })));
+    $("rounds").append(d);
+  });
+
+  if (D.warnings.length) {
+    const ul = el("ul");
+    D.warnings.forEach(w => ul.append(el("li", { textContent: w })));
+    $("warnings").append(el("div", { className: "warn" }, [el("b", { textContent: "Check these" }), ul]));
+  }
+
+  // Standings
+  R.forEach((r, i) => $("legend").append(el("span", {}, [el("i", { style: "background:var(" + colors[i] + ")" }), r.label])));
+  const tip = $("tip");
+  const moveTip = e => {
+    tip.style.left = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8) + "px";
+    tip.style.top = (e.clientY + 14) + "px";
+  };
+  const max = Math.max(1, ...T.map(t => t.total));
+  T.forEach((t, i) => {
+    const bar = el("div", { className: "bar" });
+    R.forEach((r, j) => {
+      const v = t.by_round[r.code] || 0;
+      if (v <= 0) return;
+      const text = t.name + ", " + r.label + ": " + fmt(v);
+      const s = el("div", { className: "seg", style: "width:" + (v / max * 100) + "%;background:var(" + colors[j] + ")" });
+      s.setAttribute("aria-label", text);
+      s.addEventListener("mouseenter", e => { tip.textContent = text; tip.style.display = "block"; moveTip(e); });
+      s.addEventListener("mousemove", moveTip);
+      s.addEventListener("mouseleave", () => tip.style.display = "none");
+      bar.append(s);
+    });
+    const over = R[R.length - 1].status === "final";
+    const alive = over ? "Season complete" : t.alive + " of " + t.players.length + " players left";
+    $("board").append(el("div", { className: "row" + (i === 0 && live.length ? " lead" : "") }, [
+      el("div", { className: "rank", textContent: i + 1 }), avatar(t.name),
+      el("div", { className: "who" }, [el("b", { textContent: t.name }), el("small", { textContent: alive })]),
+      bar,
+      el("div", { className: "tot" }, [el("b", { textContent: fmt(t.total) }),
+        el("small", { textContent: !live.length ? "" : i ? fmt(T[0].total - t.total) + " back" : "Leader" })])]));
+  });
+
+  // Rosters
+  let current = T[0].name;
+  const drawRoster = () => {
+    const t = T.find(x => x.name === current), tb = $("roster");
+    const hr = el("tr", {}, [el("th", { textContent: "Player" })]
+      .concat(R.map(r => el("th", { className: "n", textContent: short[r.code], title: r.label })),
+        [el("th", { className: "n", textContent: "Total" })]));
+    const body = el("tbody");
+    t.players.forEach(p => {
+      const name = el("td", {}, [p.name]);
+      name.append(el("small", { textContent: p.slot.replace(/\d+$/, "") + ", " + p.nfl_team +
+        (p.eliminated ? ". Out after " + short[p.eliminated] : "") }));
+      const tr = el("tr", { className: "pl" + (p.eliminated ? " out" : ""), tabIndex: 0 }, [name]);
+      tr.setAttribute("aria-expanded", "false");
+      R.forEach(r => tr.append(el("td", { className: "n", textContent: r.code in p.points ? fmt(p.points[r.code]) : "" })));
+      tr.append(el("td", { className: "n", textContent: fmt(p.total) }));
+      const lines = R.filter(r => r.code in p.detail).map(r => el("div", { textContent: r.label + ": " + p.detail[r.code] }));
+      const more = el("tr", { className: "more", hidden: true }, [el("td", { colSpan: R.length + 2 },
+        lines.length ? lines : [el("div", { textContent: "No games played yet." })])]);
+      const toggle = () => { more.hidden = !more.hidden; tr.setAttribute("aria-expanded", String(!more.hidden)); };
+      tr.addEventListener("click", toggle);
+      tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+      body.append(tr, more);
+    });
+    const foot = el("tr", {}, [el("td", { textContent: "Team total" })]
+      .concat(R.map(r => el("td", { className: "n", textContent: r.status === "upcoming" ? "" : fmt(t.by_round[r.code]) })),
+        [el("td", { className: "n", textContent: fmt(t.total) })]));
+    tb.replaceChildren(el("thead", {}, [hr]), body, el("tfoot", {}, [foot]));
+    [...$("tabs").children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.name === current)));
+  };
+  T.forEach(t => {
+    const b = el("button", { onclick: () => { current = t.name; drawRoster(); } }, [avatar(t.name, true), t.name]);
+    b.dataset.name = t.name;
+    $("tabs").append(b);
+  });
+  drawRoster();
+
+  // Top scorers
+  const all = [];
+  T.forEach(t => t.players.forEach(p => all.push({ p, owner: t.name })));
+  all.sort((a, b) => b.p.total - a.p.total);
+  const top = all.filter(x => x.p.total > 0).slice(0, 6);
+  if (!top.length) $("top").append(el("p", { className: "empty", textContent: "No points scored yet." }));
+  top.forEach(x => $("top").append(el("div", { className: "item" }, [avatar(x.owner, true),
+    el("div", { className: "grow" }, [el("b", { textContent: x.p.name }),
+      el("small", { textContent: x.p.slot.replace(/\d+$/, "") + ", " + x.p.nfl_team + ". Drafted by " + x.owner })]),
+    el("div", { className: "pts", textContent: fmt(x.p.total) })])));
+
+  // Defense and special teams plays, manual adjustments
+  if (!D.events.length) $("events").append(el("p", { className: "empty", textContent: "No defensive touchdowns, return touchdowns or blocked kicks yet." }));
+  D.events.forEach(e => $("events").append(el("div", { className: "item" }, [
+    e.owner ? avatar(e.owner, true) : el("span", { className: "av sm", style: "background:var(--soft)" }),
+    el("div", { className: "grow" }, [el("b", { textContent: e.team + " " + e.type.charAt(0).toLowerCase() + e.type.slice(1) }),
+      el("small", { textContent: label(e.round) + ". " + (e.owner ? "Drafted by " + e.owner : "Not drafted") })]),
+    el("div", { className: "pts", textContent: "+" + e.points })])));
+  if (!D.adjustments.length) $("adjustments").append(el("p", { className: "empty", textContent: "None so far." }));
+  D.adjustments.forEach(a => $("adjustments").append(el("div", { className: "item" }, [avatar(a.fantasy_team, true),
+    el("div", { className: "grow" }, [el("b", { textContent: a.player_name }),
+      el("small", { textContent: label(a.round) + ". " + a.note })]),
+    el("div", { className: "pts", textContent: (a.points > 0 ? "+" : "") + a.points })])));
+
+  // Rules
+  const S = D.scoring, names = {
+    pass_yard: "Passing yard", pass_td: "Passing TD", interception: "Interception thrown", rush_yard: "Rushing yard",
+    rush_td: "Rushing TD", reception: "Reception", rec_yard: "Receiving yard", rec_td: "Receiving TD",
+    fumble_lost: "Fumble lost", two_point_conversion: "Two-point conversion", player_return_td: "Return TD (player)",
+    fg_made: "FG made", fg_missed: "FG missed", xp_made: "XP made", xp_missed: "XP missed", dst_sack: "DST sack",
+    dst_int: "DST interception", dst_fumble_rec: "DST fumble recovery", dst_td: "DST defensive TD",
+    dst_safety: "DST safety", dst_return_td: "DST return TD", dst_blocked_kick: "DST blocked kick" };
+  Object.keys(names).forEach(k => { if (S[k]) $("rules").append(el("div", {}, [el("span", { textContent: names[k] }), String(S[k])])); });
+  let lo = 0;
+  S.dst_points_allowed.forEach(t => {
+    const rng = t[0] >= 999 ? lo + "+" : (lo === t[0] ? String(lo) : lo + "-" + t[0]);
+    $("rules").append(el("div", {}, [el("span", { textContent: "DST allows " + rng }), String(t[1])]));
+    lo = t[0] + 1;
+  });
+  $("foot").textContent = "Stats from nflverse, posted after each game ends, usually overnight.";
+})();
+</script>
+</body>
+</html>
